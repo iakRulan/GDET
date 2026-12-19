@@ -1,0 +1,54 @@
+# Model definition of DEIMv2-X (DINOv3 ViT-S/16+). num_classes and eval_spatial_size are set per dataset.
+task: detection
+model: DEIM
+postprocessor: PostProcessor
+num_classes: 15
+remap_mscoco_category: false
+use_focal_loss: true
+eval_spatial_size: [640, 640]
+DEIM:
+  backbone: DINOv3STAs
+  encoder: HybridEncoder
+  decoder: DEIMTransformer
+DINOv3STAs:
+  name: dinov3_vits16plus
+  weights_path: null
+  interaction_indexes: [5, 8, 11]
+  finetune: true
+  conv_inplane: 64
+  hidden_dim: 256
+HybridEncoder:
+  in_channels: [256, 256, 256]
+  feat_strides: [8, 16, 32]
+  hidden_dim: 256
+  use_encoder_idx: [2]
+  num_encoder_layers: 1
+  nhead: 8
+  dim_feedforward: 1024
+  dropout: 0.0
+  enc_act: gelu
+  expansion: 1.25
+  depth_mult: 1.37
+  act: silu
+  version: deim
+  csp_type: csp2
+  fuse_op: sum
+DEIMTransformer:
+  feat_channels: [256, 256, 256]
+  feat_strides: [8, 16, 32]
+  hidden_dim: 256
+  num_levels: 3
+  num_layers: 6
+  eval_idx: -1
+  num_queries: 300
+  reg_max: 32
+  reg_scale: 4
+  layer_scale: 1
+  num_points: [3, 6, 3]
+  cross_attn_method: default
+  query_select_method: default
+  activation: silu
+  mlp_act: silu
+  dim_feedforward: 2048
+PostProcessor:
+  num_top_queries: 100

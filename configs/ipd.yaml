@@ -1,0 +1,11 @@
+# IPD, BOP submission 56548
+object_ids: [0, 1, 4, 8, 10, 11, 14, 18, 19, 20]
+sensor: photoneo
+appearance: rgb
+input: {height: 768, width: 1024, center_crop: 0.7}
+precision: bf16
+matmul_precision: highest
+batch_size: 8
+geometry: {reference_fx: 1151.0, full_precision: true}
+soft_nms: null
+cad: {roi: [0.2, 0.15, 0.72, 0.9]}
