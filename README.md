@@ -14,14 +14,14 @@ pass per image, without test-time augmentation or model ensembling.
 
 | Dataset | AP | AP50 | AP75 | Time per image | BOP submission | Weights |
 |---|---:|---:|---:|---:|---:|---|
-| XYZ-IBD | **84.8** | 97.5 | 93.0 | 0.052 s | 56064 | [gdet_xyzibd.safetensors](https://drive.google.com/file/d/1bPM-K5lMOOjMhBbhQ_rwUox7HxsZ2nar/view) |
-| IPD | **67.0** | 80.6 | 74.2 | 0.231 s | 56548 | [gdet_ipd.safetensors](https://drive.google.com/file/d/1kqucRGyb7As0EzjhBDxBOpvTjpO4nnO6/view) |
-| ITODD-MV | **60.6** | 75.9 | 68.8 | 0.293 s | 56532 | [gdet_itoddmv.safetensors](https://drive.google.com/file/d/1C5fLS9Ll0mP8ZvqVprvmiv_Yftep1210/view) |
+| XYZ-IBD | **84.8** | 97.5 | 93.0 | 0.052 s | [56064](https://bop.felk.cvut.cz/sub_info/56064/) | [gdet_xyzibd.safetensors](https://drive.google.com/file/d/1bPM-K5lMOOjMhBbhQ_rwUox7HxsZ2nar/view) |
+| IPD | **67.0** | 80.6 | 74.2 | 0.231 s | [56548](https://bop.felk.cvut.cz/sub_info/56548/) | [gdet_ipd.safetensors](https://drive.google.com/file/d/1kqucRGyb7As0EzjhBDxBOpvTjpO4nnO6/view) |
+| ITODD-MV | **60.6** | 75.9 | 68.8 | 0.293 s | [56532](https://bop.felk.cvut.cz/sub_info/56532/) | [gdet_itoddmv.safetensors](https://drive.google.com/file/d/1C5fLS9Ll0mP8ZvqVprvmiv_Yftep1210/view) |
 
 Times are those reported with the submissions, measured on an NVIDIA RTX 4080 SUPER (32 GB). For IPD and
 ITODD-MV they include image loading and CAD score refinement, for XYZ-IBD they do not include image loading.
-The submissions belong to the BOP method entry [Persimmon](https://bop.felk.cvut.cz/method_info/1922/) and
-are not public on the leaderboard yet.
+The submissions are public under the BOP method entry [GDET](https://bop.felk.cvut.cz/method_info/1922/) and
+listed on the [leaderboard](https://bop.felk.cvut.cz/leaderboards/detection-bop22/bop-industrial/) for seen objects.
 
 ## Method
 
