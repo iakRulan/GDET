@@ -57,7 +57,8 @@ python tools/download_weights.py
 ```
 
 With the pinned PyTorch version on an RTX 4080 SUPER, this code reproduces the submitted result files:
-all boxes and labels are identical, and scores agree to within 1e-12.
+all boxes and labels are identical, and scores agree to within 1e-12. The only exception is 25 of the 72,100
+ITODD-MV detections. Their scores depend on the order of tied detections and differ by less than 0.003.
 
 The download script checks the SHA-256 of every file against [`weights/manifest.json`](weights/manifest.json).
 The weights can also be downloaded from the links above and placed in `weights/`.
