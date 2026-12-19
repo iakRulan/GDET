@@ -5,6 +5,7 @@ appearance: rgb
 input: {height: 768, width: 1024, center_crop: 0.7}
 precision: bf16
 matmul_precision: highest
+cudnn_tf32: false
 batch_size: 8
 geometry: {reference_fx: 1151.0, full_precision: true}
 soft_nms: null

@@ -68,7 +68,7 @@ def main():
     output = args.output or ROOT / f'results/gdet_{args.dataset}-{args.split}.json.gz'
 
     torch.set_float32_matmul_precision(config['matmul_precision'])
-    torch.backends.cudnn.allow_tf32 = config['matmul_precision'] != 'highest'
+    torch.backends.cudnn.allow_tf32 = config['cudnn_tf32']
     device = torch.device(args.device)
     model = GDET.from_pretrained(config, weights, device)
     frames = BOPFrames(root, config, args.split, args.limit)

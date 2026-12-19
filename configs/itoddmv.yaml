@@ -5,6 +5,7 @@ appearance: gray
 input: {height: 576, width: 768}
 precision: bf16
 matmul_precision: high
+cudnn_tf32: true
 batch_size: 8
 geometry: null
 soft_nms: null
