@@ -6,8 +6,6 @@ pillow
 opencv-python-headless
 PyYAML
 safetensors
-trimesh
-networkx
 # imported by DEIMv2
 faster-coco-eval>=1.6.7
 tensorboard

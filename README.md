@@ -56,6 +56,9 @@ pip install -r requirements.txt
 python tools/download_weights.py
 ```
 
+With the pinned PyTorch version on an RTX 4080 SUPER, this code reproduces the submitted result files:
+all boxes and labels are identical, and scores agree to within 1e-12.
+
 The download script checks the SHA-256 of every file against [`weights/manifest.json`](weights/manifest.json).
 The weights can also be downloaded from the links above and placed in `weights/`.
 
@@ -66,8 +69,8 @@ Download the datasets from the official BOP pages:
 | Dataset | Download | Files needed for testing |
 |---|---|---|
 | XYZ-IBD | [bop-benchmark/xyzibd](https://huggingface.co/datasets/bop-benchmark/xyzibd) | `xyzibd_base.zip`, `xyzibd_test_all.zip` |
-| IPD | [bop-benchmark/ipd](https://huggingface.co/datasets/bop-benchmark/ipd) | `ipd_base.zip`, `ipd_models.zip`, `ipd_test_all.zip`, `ipd_test_all.z01` |
-| ITODD-MV | [bop-benchmark/itoddmv](https://huggingface.co/datasets/bop-benchmark/itoddmv) | `itoddmv_base.zip`, `itoddmv_models.zip`, `itoddmv_test_all.zip` |
+| IPD | [bop-benchmark/ipd](https://huggingface.co/datasets/bop-benchmark/ipd) | `ipd_base.zip`, `ipd_test_all.zip`, `ipd_test_all.z01` |
+| ITODD-MV | [bop-benchmark/itoddmv](https://huggingface.co/datasets/bop-benchmark/itoddmv) | `itoddmv_base.zip`, `itoddmv_test_all.zip` |
 
 All datasets are listed at <https://bop.felk.cvut.cz/datasets/>, and the folder layout is described in the
 [BOP format](https://github.com/thodan/bop_toolkit/blob/master/docs/bop_datasets_format.md). The code expects:
@@ -79,11 +82,9 @@ All datasets are listed at <https://bop.felk.cvut.cz/datasets/>, and the folder 
 │   └── test/000001/{gray_xyz, depth_xyz, scene_camera_xyz.json}
 ├── ipd/
 │   ├── test_targets_bop19.json
-│   ├── models/obj_*.ply
 │   └── test/000000/{rgb_photoneo, depth_photoneo, scene_camera_photoneo.json}
 └── itoddmv/
     ├── test_targets_bop19.json
-    ├── models/obj_*.ply
     └── test/000001/{gray_3dlong, depth_3dlong, scene_camera_3dlong.json}
 ```
 
@@ -109,9 +110,10 @@ of seen objects*. Test annotations are not public, so test AP is only available 
 | `gdet/detector.py` | Visual detector and geometry branch |
 | `gdet/geometry.py` | Geometry encoding, reliability gate and subband fusion |
 | `gdet/data.py` | BOP frame reading, resizing and intrinsics |
-| `gdet/cad.py` | CAD shape sampling and score refinement |
+| `gdet/cad.py` | CAD score refinement |
 | `gdet/postprocess.py` | Box mapping, Soft-NMS and rounding |
 | `configs/` | Submitted settings for each dataset |
+| `assets/` | Resting poses of the IPD and ITODD-MV objects, built with `tools/build_resting_poses.py` |
 
 ## Terms of use
 

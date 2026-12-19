@@ -6,7 +6,6 @@ one. Boxes whose size does not fit their predicted class lose score. Boxes and l
 never change, and a frame without a usable plane keeps its original scores.
 """
 from functools import lru_cache
-from pathlib import Path
 
 import numpy as np
 
@@ -17,66 +16,20 @@ PLANE_ITERATIONS, PLANE_THRESHOLD_MM, PLANE_STRIDE = 400, 4., 12
 
 # Object shapes ------------------------------------------------------------------------------------
 
-def _sphere_directions(n):
-    i = np.arange(n) + .5
-    phi, theta = np.arccos(1 - 2 * i / n), np.pi * (1 + 5 ** .5) * i
-    return np.c_[np.cos(theta) * np.sin(phi), np.sin(theta) * np.sin(phi), np.cos(phi)]
-
-
-def _random_rotation(rng):
-    q = rng.normal(size=4)
-    q /= np.linalg.norm(q)
-    w, x, y, z = q
-    return np.array([[1-2*(y*y+z*z), 2*(x*y-z*w), 2*(x*z+y*w)],
-                     [2*(x*y+z*w), 1-2*(x*x+z*z), 2*(y*z-x*w)],
-                     [2*(x*z-y*w), 2*(y*z+x*w), 1-2*(x*x+y*y)]])
-
-
-def _rest_on_plane(points):
-    """Centre the footprint at the origin and put the lowest point at height zero."""
-    return points - np.r_[(points[:, :2].max(0) + points[:, :2].min(0)) / 2, points[:, 2].min()]
-
-
-def build_shapes(models, rng_offset=0):
-    """Sample resting poses of every ``obj_*.ply`` from the official BOP models."""
-    import trimesh
-    bits = np.random.PCG64(0)
-    bits.advance(rng_offset)
-    rng, shapes = np.random.Generator(bits), {}
-    for path in sorted(Path(models).glob('obj_*.ply')):
-        mesh = trimesh.load(path, force='mesh', process=False)
-        hull = mesh.convex_hull
-        center = mesh.center_mass if mesh.is_watertight else hull.center_mass
-        vertices = np.asarray(hull.vertices)
-        vertices = vertices[np.unique((vertices @ _sphere_directions(90).T).argmax(0))]
-        with np.errstate(invalid='ignore'):
-            poses, p = hull.compute_stable_poses(center_mass=center, sigma=0., n_samples=1, threshold=0.)
-        keep = np.isfinite(p) & (p > 0)
-        poses, p = poses[keep], p[keep] / p[keep].sum()
-        best = np.argsort(-p)[:10]
-        selected = [(p[i], poses[i][:3, :3]) for i in best]
-        if p[best].sum() < .9:  # Round parts rest on many small facets. Sample them.
-            selected = [(1 / 24, poses[i][:3, :3]) for i in rng.choice(len(p), 24, p=p)]
-        points, weights, turns = [], [], 16 if len(selected) <= 10 else 4
-        for share, rotation in selected:
-            for k in range(turns):
-                a = 2 * np.pi * (k + rng.random() * .5) / turns
-                spin = np.array([[np.cos(a), -np.sin(a), 0], [np.sin(a), np.cos(a), 0], [0, 0, 1]])
-                points.append(_rest_on_plane(vertices @ (spin @ rotation).T))
-                weights.append(share / turns)
-        tumbled = [_rest_on_plane(vertices @ _random_rotation(rng).T) for _ in range(48)]
-        weights = np.array(weights) / sum(weights) * (1 - TUMBLED_SHARE)
-        points = np.stack(points + tumbled)
-        shapes[int(path.stem[4:])] = dict(points=points, height=points[..., 2].max(1),
-                                          weight=np.r_[weights, np.full(48, TUMBLED_SHARE / 48)])
-    if not shapes:
-        raise FileNotFoundError(f'No obj_*.ply files in {models}')
-    return shapes
-
-
 @lru_cache(maxsize=None)
-def _cached_shapes(models, rng_offset):
-    return build_shapes(models, rng_offset)
+def load_shapes(path):
+    """Read hull vertices, resting rotations and pose weights, and place every pose on a plane.
+
+    The file is written by ``tools/build_resting_poses.py``.
+    """
+    table, shapes = np.load(path), {}
+    for key in sorted(int(name.split('/')[0]) for name in table.files if name.endswith('/weights')):
+        points = np.stack([table[f'{key}/vertices'] @ rotation.T for rotation in table[f'{key}/rotations']])
+        # Centre the footprint at the origin and put the lowest point at height zero.
+        center = (points[..., :2].max(1) + points[..., :2].min(1)) / 2
+        points = points - np.c_[center, points[..., 2].min(1)][:, None]
+        shapes[key] = dict(points=points, height=points[..., 2].max(1), weight=table[f'{key}/weights'])
+    return shapes
 
 
 # Scene evidence -----------------------------------------------------------------------------------
@@ -189,9 +142,9 @@ def class_consistency(boxes, scores, labels, num_classes, beta):
     return scores * np.clip(support / support.max(), 1e-3, 1)[labels] ** beta
 
 
-def refine(rows, depth, K, models, roi=None, rng_offset=0, consistency=0.):
+def refine(rows, depth, K, poses, roi=None, consistency=0.):
     """Re-score the detections of one frame and sort them by the new score."""
-    shapes = _cached_shapes(str(models), rng_offset)
+    shapes = load_shapes(str(poses))
     classes = list(shapes)
     labels = np.array([classes.index(row['category_id']) for row in rows])
     scores = np.array([row['score'] for row in rows], dtype=float)

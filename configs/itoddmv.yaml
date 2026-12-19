@@ -9,5 +9,4 @@ cudnn_tf32: true
 batch_size: 8
 geometry: null
 soft_nms: null
-# rng_offset reproduces the pose samples used for the submission.
-cad: {consistency: 0.5, rng_offset: 3009}
+cad: {consistency: 0.5}

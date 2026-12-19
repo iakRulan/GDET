@@ -11,5 +11,9 @@ The released weights and the DEIMv2-based detector are for **non-commercial rese
 | [ITODD-MV](https://huggingface.co/datasets/bop-benchmark/itoddmv) | Training, validation and test images, CAD models | CC BY-NC-SA 4.0 |
 
 Changes to the DEIMv2 material: the weights were fine-tuned on the datasets above, and a separate geometry
-branch was added for XYZ-IBD and IPD. This repository contains no dataset files. Please download them from
-the official pages.
+branch was added for XYZ-IBD and IPD.
+
+`assets/resting_poses_ipd.npz` and `assets/resting_poses_itoddmv.npz` are adapted from the CAD models of IPD and
+ITODD-MV. They hold up to 90 convex-hull vertices per object, sampled resting rotations and their weights, and
+are shared under CC BY 4.0 and CC BY-NC-SA 4.0 respectively. This repository contains no other dataset files.
+Please download the datasets from the official pages.

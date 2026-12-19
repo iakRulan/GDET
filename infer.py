@@ -75,7 +75,7 @@ def main():
     results, times = detect(model, frames, config, device, args.workers)
 
     if config.get('cad'):
-        options = dict(config['cad'], models=str(root / 'models'))
+        options = dict(config['cad'], poses=str(ROOT / f'assets/resting_poses_{args.dataset}.npz'))
         jobs = [(rows, frames.depth_path(*key), frames.camera(*key), options)
                 for rows, key in zip(results, frames.frames)]
         with ProcessPoolExecutor(max(1, args.workers)) as pool:
