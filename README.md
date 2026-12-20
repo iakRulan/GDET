@@ -16,12 +16,24 @@ pass per image, without test-time augmentation or model ensembling.
 |---|---:|---:|---:|---:|---:|---|
 | XYZ-IBD | **84.8** | 97.5 | 93.0 | 0.052 s | [56064](https://bop.felk.cvut.cz/sub_info/56064/) | [gdet_xyzibd.safetensors](https://drive.google.com/file/d/1bPM-K5lMOOjMhBbhQ_rwUox7HxsZ2nar/view) |
 | IPD | **67.0** | 80.6 | 74.2 | 0.231 s | [56548](https://bop.felk.cvut.cz/sub_info/56548/) | [gdet_ipd.safetensors](https://drive.google.com/file/d/1kqucRGyb7As0EzjhBDxBOpvTjpO4nnO6/view) |
-| ITODD-MV | **60.6** | 75.9 | 68.8 | 0.293 s | [56532](https://bop.felk.cvut.cz/sub_info/56532/) | [gdet_itoddmv.safetensors](https://drive.google.com/file/d/1C5fLS9Ll0mP8ZvqVprvmiv_Yftep1210/view) |
+| ITODD-MV † | **74.3** | 87.3 | 82.2 | 0.933 s | [56774](https://bop.felk.cvut.cz/sub_info/56774/) | [gdet_itoddmv.safetensors](https://drive.google.com/file/d/17g6t7EftdlN1LK9hQBfNZx93E3O5bxvJ/view) |
 
-Times are those reported with the submissions, measured on an NVIDIA RTX 4080 SUPER (32 GB). For IPD and
-ITODD-MV they include image loading and CAD score refinement, for XYZ-IBD they do not include image loading.
+† **Additional training data.** The ITODD-MV model was trained on the official PBR images and on 30,000
+synthetic images that we rendered from the official CAD models. The rendered scenes show a few parts on an open
+table, and their layout was designed after viewing the public validation images. No real image and no test image
+was used for training. With the same initial weights and training schedule but only the official PBR images, the
+detector reaches 60.6 AP, so the gain comes from the rendered images. Both versions paste unlabelled part crops
+from the official IPD PBR images as distractors. The rendering code will be released with the complete code.
+
+Times are those reported with the submissions. XYZ-IBD and IPD were measured on an NVIDIA RTX 4080 SUPER
+(32 GB), ITODD-MV on an Apple M5 in FP32, so the times are not comparable between datasets. The ITODD-MV detector
+pass alone takes about 0.02 s per image on an RTX 4090. For IPD and ITODD-MV the reported times include image
+loading and CAD score refinement, for XYZ-IBD they do not include image loading.
 The submissions are public under the BOP method entry [GDET](https://bop.felk.cvut.cz/method_info/1922/) and
 listed on the [leaderboard](https://bop.felk.cvut.cz/leaderboards/detection-bop22/bop-industrial/) for seen objects.
+
+The previous ITODD-MV model (60.6 AP, submission [56532](https://bop.felk.cvut.cz/sub_info/56532/), official PBR
+images only) is available with its code at commit [`f5721c0`](https://github.com/iakRulan/GDET/tree/f5721c0).
 
 ## Method
 
@@ -42,12 +54,13 @@ The submitted configuration differs between datasets:
 |---|---|---|---|---|
 | XYZ-IBD | `gray_xyz`, `depth_xyz` | 640 × 640 | Encoding and gated subband fusion | Soft-NMS |
 | IPD | `rgb_photoneo`, `depth_photoneo` | 1024 × 768, central 70 % crop | Encoding | CAD |
-| ITODD-MV | `gray_3dlong`, `depth_3dlong` | 768 × 576 | None, depth is used by the CAD step only | CAD and class consistency |
+| ITODD-MV | `gray_3dlong`, `depth_3dlong` | 1024 × 768 | None, depth is used by the CAD step only | CAD and class consistency |
 
 ## Installation
 
-Python 3.11 and a CUDA GPU are recommended. CPU and Apple MPS also work, but more slowly and in FP32, so
-their results differ slightly from the reported ones.
+Python 3.11 and a CUDA GPU are recommended. CPU and Apple MPS also work, but more slowly. XYZ-IBD and IPD use
+mixed precision on CUDA and FP32 elsewhere, and ITODD-MV always uses FP32. Results from a different device can
+therefore differ slightly from the reported ones.
 
 ```bash
 git clone --recursive https://github.com/iakRulan/GDET.git
@@ -56,9 +69,9 @@ pip install -r requirements.txt
 python tools/download_weights.py
 ```
 
-With the pinned PyTorch version on an RTX 4080 SUPER, this code reproduces the submitted result files:
-all boxes and labels are identical, and scores agree to within 1e-12. The only exception is 25 of the 72,100
-ITODD-MV detections. Their scores depend on the order of tied detections and differ by less than 0.003.
+With the pinned PyTorch version, this code reproduces the submitted result files. For XYZ-IBD and IPD on an
+RTX 4080 SUPER, all boxes and labels are identical and scores agree to within 1e-12. The ITODD-MV submission was
+computed on Apple MPS in FP32, and the code reproduces it exactly on the same machine.
 
 The download script checks the SHA-256 of every file against [`weights/manifest.json`](weights/manifest.json).
 The weights can also be downloaded from the links above and placed in `weights/`.

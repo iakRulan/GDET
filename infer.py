@@ -15,7 +15,7 @@ import yaml
 from gdet import cad
 from gdet.data import BOPFrames, collate
 from gdet.detector import GDET
-from gdet.postprocess import round_boxes, soft_nms, to_detections
+from gdet.postprocess import clip_boxes, round_boxes, soft_nms, to_detections
 
 ROOT = Path(__file__).resolve().parent
 
@@ -42,6 +42,8 @@ def detect(model, frames, config, device, workers):
             rows = to_detections(prediction, mapping, config['object_ids'])
             if config.get('soft_nms'):
                 rows = soft_nms(rows, **config['soft_nms'])
+            if config.get('clip_boxes'):
+                rows = clip_boxes(rows, mapping['size'])
             results.append(round_boxes(rows))
         times += [(perf_counter() - start) / len(mappings)] * len(mappings)
         start = perf_counter()

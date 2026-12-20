@@ -16,6 +16,15 @@ def to_detections(prediction, mapping, object_ids):
     return [dict(category_id=object_ids[c], score=s, bbox=b) for c, s, b in zip(labels, scores, boxes.tolist())]
 
 
+def clip_boxes(rows, size):
+    """Clip boxes to the source image. ``size`` is (width, height)."""
+    for row in rows:
+        x, y, w, h = row['bbox']
+        left, top, right, bottom = max(0., x), max(0., y), min(float(size[0]), x + w), min(float(size[1]), y + h)
+        row['bbox'] = [left, top, max(1e-3, right - left), max(1e-3, bottom - top)]
+    return rows
+
+
 def soft_nms(rows, min_iou=.85, sigma=.5):
     """Gaussian Soft-NMS within each class, applied only to near-duplicate boxes."""
     rows, groups = [dict(row) for row in rows], defaultdict(list)

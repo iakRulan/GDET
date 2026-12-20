@@ -1,12 +1,13 @@
-# ITODD-MV, BOP submission 56532
+# ITODD-MV, BOP submission 56774
 object_ids: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28]
 sensor: 3dlong
 appearance: gray
-input: {height: 576, width: 768}
-precision: bf16
-matmul_precision: high
-cudnn_tf32: true
+input: {height: 768, width: 1024}
+precision: fp32
+matmul_precision: highest
+cudnn_tf32: false
 batch_size: 8
 geometry: null
 soft_nms: null
+clip_boxes: true
 cad: {consistency: 0.5}

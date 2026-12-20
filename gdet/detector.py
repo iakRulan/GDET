@@ -47,11 +47,12 @@ class GDET(nn.Module):
     def predict(self, inputs, output_sizes):
         """Return the 100 best boxes (xyxy), scores and labels per image.
 
-        Mixed precision is used on CUDA only. Other devices run in FP32.
+        Mixed precision is used on CUDA only, and only if the configuration asks for it.
+        Other devices run in FP32.
         """
         device = inputs['appearance'].device
-        dtype = dict(fp16=torch.float16, bf16=torch.bfloat16)[self.precision]
-        with torch.autocast('cuda', dtype=dtype) if device.type == 'cuda' else nullcontext():
+        dtype = dict(fp16=torch.float16, bf16=torch.bfloat16, fp32=None)[self.precision]
+        with torch.autocast('cuda', dtype=dtype) if dtype and device.type == 'cuda' else nullcontext():
             raw = self(inputs)
         raw = {key: raw[key] for key in ('pred_logits', 'pred_boxes')}
         if self.precision == 'bf16':
