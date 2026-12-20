@@ -9,6 +9,11 @@
     "bytes": 205519104,
     "sha256": "3d8b13ee3a753181039b5b3bed107cf71853fad0ad66f968aa6fb763d3f5c563"
   },
+  "gdet_ipd_render.safetensors": {
+    "drive_id": "1kOPnWaNUpFFX9jV2hZeNs-_1HXgxBYso",
+    "bytes": 204878912,
+    "sha256": "f1d13f51c10b0abc4ecbe55c22694fd53704ac4d42cf8982d757e7fa0e222276"
+  },
   "gdet_itoddmv.safetensors": {
     "drive_id": "17g6t7EftdlN1LK9hQBfNZx93E3O5bxvJ",
     "bytes": 205026872,

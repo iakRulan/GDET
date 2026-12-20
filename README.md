@@ -35,6 +35,12 @@ listed on the [leaderboard](https://bop.felk.cvut.cz/leaderboards/detection-bop2
 The previous ITODD-MV model (60.6 AP, submission [56532](https://bop.felk.cvut.cz/sub_info/56532/), official PBR
 images only) is available with its code at commit [`f5721c0`](https://github.com/iakRulan/GDET/tree/f5721c0).
 
+An additional single-model IPD appearance checkpoint trained on official IPD PBR images plus 20,000 synthetic
+images rendered from the official CAD models is also released:
+[gdet_ipd_render.safetensors](https://drive.google.com/file/d/1kOPnWaNUpFFX9jV2hZeNs-_1HXgxBYso/view)
+(download via `python tools/download_weights.py ipd_render` and run with
+`python infer.py --dataset ipd --config configs/ipd_render.yaml --weights weights/gdet_ipd_render.safetensors --bop-root /path/to/bop`).
+
 ## Method
 
 A frozen DEIMv2-X visual detector supplies P3, P4 and P5 features. GDET adds three components around it:
