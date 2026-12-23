@@ -61,10 +61,10 @@ PBR images as distractors. The version with official images only (submission
 
 A frozen DEIMv2-X visual detector supplies P3, P4 and P5 features. GDET adds four components around it:
 
-- **Pixelwise depth trust (PDT).** Depth sensors return values that are marked as valid but are wrong, mostly near
-  the outlines of parts and on shiny surfaces. A network with 1.3 million parameters reads the image, the depth map
-  and the features of the visual detector. It predicts corrected depth, surface normals and the trust in every
-  pixel. The geometry branch then reads the corrected geometry and weights it with the trust.
+- **Pixelwise depth trust (PDT).** Depth sensors return values that are marked as valid but are wrong, more often near
+  the outlines of parts. A network with 1.3 million parameters reads the image, the depth map and the features of the
+  visual detector. It predicts corrected depth and surface normals and a trust for every pixel. The geometry branch
+  then reads the corrected geometry, and the trust replaces the validity mask as its weight.
 - **Geometry encoding.** Depth and camera intrinsics are converted to metric depth, surface normals, depth
   steps and validity masks. A small encoder maps them to a residual for each feature level.
 - **Reliability-gated subband fusion.** The geometry features are split into low and high Haar subbands. Each
