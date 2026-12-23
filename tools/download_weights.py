@@ -1,4 +1,8 @@
-"""Download the released weights from Google Drive and verify their SHA-256."""
+"""Download the released weights from Google Drive and verify their SHA-256.
+
+Without arguments, the three models with PDT are downloaded. Other files are chosen by their name in
+``weights/manifest.json``, for example ``python tools/download_weights.py gdet_xyzibd``.
+"""
 import argparse
 import hashlib
 import json
@@ -9,6 +13,7 @@ import urllib.request
 
 FOLDER = Path(__file__).resolve().parents[1] / 'weights'
 URL = 'https://drive.usercontent.google.com/download?id={}&export=download&confirm=t'
+DEFAULT = ['gdet_pdt_xyzibd', 'gdet_pdt_ipd', 'gdet_pdt_itoddmv']
 
 
 def sha256(path):
@@ -20,11 +25,15 @@ def sha256(path):
 
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('datasets', nargs='*', default=['xyzibd', 'ipd', 'itoddmv'], help='xyzibd, ipd or itoddmv')
     manifest = json.loads((FOLDER / 'manifest.json').read_text())
-    for dataset in parser.parse_args().datasets:
-        name = f'gdet_{dataset}.safetensors'
+    names = [Path(name).stem for name in manifest]
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument('names', nargs='*', default=DEFAULT, metavar='name', help=', '.join(names) + ', or all')
+    chosen = parser.parse_args().names
+    chosen = names if chosen == ['all'] else [Path(name).stem for name in chosen]
+    if unknown := set(chosen) - set(names):
+        parser.error(f'unknown name: {", ".join(sorted(unknown))}. Choose from {", ".join(names)}')
+    for name in (f'{stem}.safetensors' for stem in chosen):
         entry, path = manifest[name], FOLDER / name
         if path.is_file() and sha256(path) == entry['sha256']:
             print(f'{name}: already present')

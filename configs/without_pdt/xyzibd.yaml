@@ -1,0 +1,13 @@
+# XYZ-IBD without PDT, 84.8 AP, BOP submission 56064
+weights: gdet_xyzibd.safetensors
+object_ids: [1, 2, 4, 5, 6, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17]
+sensor: xyz
+appearance: gray
+input: {height: 640, width: 640}
+precision: fp16
+matmul_precision: highest
+cudnn_tf32: true
+batch_size: 1
+geometry: {subbands: true, rank: 16, frame_support: true, smoothing_mm: 3.0}
+soft_nms: {min_iou: 0.85, sigma: 0.5}
+cad: null

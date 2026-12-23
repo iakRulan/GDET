@@ -1,4 +1,5 @@
-# IPD, BOP submission 56548
+# IPD, GDET with PDT
+weights: gdet_pdt_ipd.safetensors
 object_ids: [0, 1, 4, 8, 10, 11, 14, 18, 19, 20]
 sensor: photoneo
 appearance: rgb
@@ -7,6 +8,8 @@ precision: bf16
 matmul_precision: highest
 cudnn_tf32: false
 batch_size: 8
-geometry: {reference_fx: 1151.0, full_precision: true}
+geometry: {subbands: true, rank: 16, reference_fx: 1151.0, full_precision: true}
+pdt: {padded_input: true}
+pdt_backbone: true    # PDT was trained in front of the detector of ipd_official.yaml and reads its features
 soft_nms: null
 cad: {roi: [0.2, 0.15, 0.72, 0.9]}

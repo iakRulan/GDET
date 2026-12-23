@@ -2,8 +2,9 @@
 
 Depth and camera intrinsics are turned into a ten-channel metric map, encoded by a
 small stem, optionally re-weighted per Haar subband by a reliability gate, and added
-to the P3/P4/P5 features of a frozen visual detector. Where a frame has no valid
-depth the residual is exactly zero, so the output equals the visual detector's.
+to the P3/P4/P5 features of a frozen visual detector. The residual is weighted by the
+share of valid pixels, or by their trust if ``gdet/pdt.py`` runs in front. Where a frame
+has no valid depth the residual is exactly zero, so the output equals the visual detector's.
 """
 import torch
 from torch import nn
@@ -56,7 +57,7 @@ def metric_geometry(depth, valid, K, reference_fx=None):
         z_channel = z * reference_fx / K[:, 0, 0].float().reshape(-1, 1, 1, 1) / 3.
     features = torch.cat((z_channel, normal, (dx / .05).clamp(-1., 1.), (dy / .05).clamp(-1., 1.),
                           valid.float(), normal_valid.float(), pair_x.float(), pair_y.float()), dim=1)
-    return features, dict(valid=valid, normal_valid=normal_valid, xyz=xyz)
+    return features, dict(valid=valid, normal_valid=normal_valid, xyz=xyz, step_x=dx, step_y=dy)
 
 
 def smooth_valid_depth(depth, valid, max_step):
@@ -166,6 +167,9 @@ class GeometryBranch(nn.Module):
 
     ``subbands`` enables reliability-gated Haar fusion. ``frame_support`` raises the
     residual by up to 25 % when less than 80 % of a frame has valid depth.
+
+    With PDT in front, ``inputs`` also holds the corrected normals and the trust. The normals
+    replace those of the depth map, and the trust replaces the validity mask in the coverage.
     """
 
     def __init__(self, subbands=False, rank=16, reference_fx=None, frame_support=False,
@@ -182,18 +186,23 @@ class GeometryBranch(nn.Module):
             self.quality_gates = nn.ModuleList(ReliabilityGate() for _ in widths[2:])
 
     def forward(self, visual, inputs):
+        names = 'appearance', 'depth', 'valid', 'K', 'normal', 'trust'
+        inputs = {name: inputs[name] for name in names if name in inputs}
         if self.full_precision:
             with torch.autocast(inputs['appearance'].device.type, enabled=False):
                 return self._forward(visual, **inputs)
         return self._forward(visual, **inputs)
 
-    def _forward(self, visual, appearance, depth, valid, K):
+    def _forward(self, visual, appearance, depth, valid, K, normal=None, trust=None):
         with torch.autocast(depth.device.type, enabled=False):
             if self.smoothing_mm:
                 depth = smooth_valid_depth(depth, valid, .001 * self.smoothing_mm)
             x, masks = metric_geometry(depth, valid, K, self.reference_fx)
             quality = depth_quality(K, appearance, x, masks) if self.use_subbands else None
             observed = masks['valid'].float()
+            if trust is not None:
+                x = torch.cat((x[:, :1], normal * masks['normal_valid'], x[:, 4:]), dim=1)
+                observed = trust * observed
             frame = observed.mean(dim=(-2, -1), keepdim=True)
             support = torch.where(frame > 0, 1 + .25 * ((.80 - frame) / .30).clamp(0, 1), 1.)
 
@@ -215,6 +224,8 @@ class GeometryBranch(nn.Module):
             residual = self.outlets[level](geometry)
             if self.frame_support:
                 residual = residual * support.to(residual.dtype)
-            coverage = F.adaptive_avg_pool2d(observed, size).to(feature.dtype)
+            coverage = F.adaptive_avg_pool2d(observed, size)
+            if trust is None:
+                coverage = coverage.to(feature.dtype)
             fused.append(feature + (residual * coverage).to(feature.dtype))
         return fused

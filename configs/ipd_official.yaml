@@ -1,4 +1,5 @@
-# IPD (trained with additional synthetic renderings of official CAD models)
+# IPD, GDET with PDT, trained on the official synthetic images only
+weights: gdet_pdt_ipd_official.safetensors
 object_ids: [0, 1, 4, 8, 10, 11, 14, 18, 19, 20]
 sensor: photoneo
 appearance: rgb
@@ -7,6 +8,7 @@ precision: bf16
 matmul_precision: highest
 cudnn_tf32: false
 batch_size: 8
-geometry: null
+geometry: {reference_fx: 1151.0, full_precision: true}
+pdt: {padded_input: true}
 soft_nms: null
 cad: {roi: [0.2, 0.15, 0.72, 0.9]}

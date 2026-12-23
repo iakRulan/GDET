@@ -1,4 +1,24 @@
 {
+  "gdet_pdt_xyzibd.safetensors": {
+    "drive_id": "1-OeI_nOBkkChYX5m6RyEfo8DujTOpXnb",
+    "bytes": 210747764,
+    "sha256": "b2ec36b33d0287875a1933e7568f3ab1fce8d5648d0ce14f9798006a9e59af02"
+  },
+  "gdet_pdt_ipd.safetensors": {
+    "drive_id": "1Kg0nlD_5OqA_9SvSKbxv4tB-b9TpIQeP",
+    "bytes": 331410960,
+    "sha256": "b4f0bbbf0a3694e0ff38ba89ce3b2c51ae058cf18808b615a47b500b5bc24733"
+  },
+  "gdet_pdt_itoddmv.safetensors": {
+    "drive_id": "1UD1-nuJcPGX9AP1SkkDIfjraSI1qrcNK",
+    "bytes": 210986000,
+    "sha256": "d6b93bf8024c21eb74c351d09ebc52130c5dc4e8083bc06ff4ccbf2b9b528759"
+  },
+  "gdet_pdt_ipd_official.safetensors": {
+    "drive_id": "1-YNdsNielu-4YblI8dRYLv5_AiTJ7ajC",
+    "bytes": 210729840,
+    "sha256": "12cdd2458d528c35a22e6e35b410a8865fa48d1361ceba3cc8137b73001ae117"
+  },
   "gdet_xyzibd.safetensors": {
     "drive_id": "1bPM-K5lMOOjMhBbhQ_rwUox7HxsZ2nar",
     "bytes": 205537028,

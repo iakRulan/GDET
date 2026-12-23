@@ -58,7 +58,7 @@ def main():
     parser.add_argument('--bop-root', type=Path, required=True, help='folder that contains xyzibd/, ipd/ and itoddmv/')
     parser.add_argument('--split', default='test', choices=('test', 'val'))
     parser.add_argument('--config', type=Path, help='default: configs/<dataset>.yaml')
-    parser.add_argument('--weights', type=Path, help='default: weights/gdet_<dataset>.safetensors')
+    parser.add_argument('--weights', type=Path, help='default: the file in weights/ that the configuration names')
     parser.add_argument('--output', type=Path, help='default: results/gdet_<dataset>-<split>.json.gz')
     parser.add_argument('--device', default='cuda' if torch.cuda.is_available() else 'cpu')
     parser.add_argument('--workers', type=int, default=4)
@@ -67,7 +67,7 @@ def main():
 
     config = yaml.safe_load((args.config or ROOT / f'configs/{args.dataset}.yaml').read_text())
     root = args.bop_root / args.dataset
-    weights = args.weights or ROOT / f'weights/gdet_{args.dataset}.safetensors'
+    weights = args.weights or ROOT / 'weights' / config['weights']
     output = args.output or ROOT / f'results/gdet_{args.dataset}-{args.split}.json.gz'
 
     torch.set_float32_matmul_precision(config['matmul_precision'])
